@@ -61,7 +61,7 @@ $$
 \varphi(n) = \#\{\, 1 \le k \le n : \gcd(k, n) = 1 \,\}.
 $$
 
-If $n = p_1^{e_1} \cdots p_r^{e_r}$, then $\varphi(n) = \prod_{i=1}^{r} p_i^{e_i - 1}(p_i - 1)$. In particular, for distinct primes $p, q$ we have $\varphi(pq) = (p-1)(q-1)$.
+Also for distinct primes $p, q$ we have $\varphi(pq) = (p-1)(q-1)$.
 :::
 
 :::definition[Carmichael's function]{#def-carmichael}
