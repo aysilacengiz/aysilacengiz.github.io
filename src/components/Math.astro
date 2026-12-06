@@ -1,0 +1,17 @@
+---
+// Renders a string that may contain $inline math$ (used for titles/abstracts,
+// which live in frontmatter and so bypass the Markdown pipeline).
+import katex from 'katex';
+interface Props { text: string }
+const { text } = Astro.props;
+const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const html = text
+  .split(/(\$[^$]+\$)/g)
+  .map((part) =>
+    /^\$[^$]+\$$/.test(part)
+      ? katex.renderToString(part.slice(1, -1), { throwOnError: false })
+      : escape(part),
+  )
+  .join('');
+---
+<Fragment set:html={html} />

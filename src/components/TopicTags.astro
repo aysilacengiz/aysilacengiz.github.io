@@ -1,0 +1,10 @@
+---
+import { slugify } from '../lib';
+interface Props { topics: string[] }
+const { topics } = Astro.props;
+---
+{topics.length > 0 && (
+  <ul class="tags" aria-label="Topics">
+    {topics.map((t) => <li><a class="topic-tag" href={`/topics/?topic=${slugify(t)}`}>{t}</a></li>)}
+  </ul>
+)}

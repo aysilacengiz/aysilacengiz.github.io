@@ -1,0 +1,92 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import StatusTag from '../../components/StatusTag.astro';
+import TopicTags from '../../components/TopicTags.astro';
+import Toc from '../../components/Toc.astro';
+import Math from '../../components/Math.astro';
+import { getNotes, formatDate, isoDate, readingTime, noteUrl, plain, type Note } from '../../lib';
+import { SITE } from '../../site.config.mjs';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note, i) => ({
+    params: { id: note.id },
+    props: { note, newer: notes[i - 1], older: notes[i + 1] },
+  }));
+}
+
+interface Props { note: Note; newer?: Note; older?: Note }
+const { note, newer, older } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await render(note);
+const headingText: Record<string, string> = remarkPluginFrontmatter?.headingText ?? {};
+const { title, date, updated, status, topics, abstract, references } = note.data;
+
+const tocHeadings = [
+  ...headings.filter((h) => h.slug !== 'footnote-label'),
+  ...(headings.some((h) => h.slug === 'footnote-label') ? [{ depth: 2, slug: 'footnote-label', text: 'Notes' }] : []),
+  ...(references.length ? [{ depth: 2, slug: 'references', text: 'References' }] : []),
+];
+const plainTitle = plain(title);
+---
+<Base title={plainTitle} description={plain(abstract)}>
+  <Fragment slot="head">
+    <meta name="citation_title" content={plainTitle} />
+    <meta name="citation_author" content={SITE.author} />
+    <meta name="citation_publication_date" content={isoDate(date).replace(/-/g, '/')} />
+  </Fragment>
+
+  <article class="note">
+    <aside class="note__toc" aria-label="Contents">
+      <Toc headings={tocHeadings} headingText={headingText} />
+    </aside>
+
+    <div class="note__main">
+      <header class="note-header">
+        <div class="meta" style="display:flex;gap:.9rem;align-items:center;flex-wrap:wrap">
+          <StatusTag status={status} />
+          <TopicTags topics={topics} />
+        </div>
+        <h1><Math text={title} /></h1>
+        <dl class="byline meta">
+          <div><dt>Author</dt><dd>{SITE.author}</dd></div>
+          <div><dt>Published</dt><dd><time datetime={isoDate(date)}>{formatDate(date)}</time></dd></div>
+          {updated && <div><dt>Updated</dt><dd><time datetime={isoDate(updated)}>{formatDate(updated)}</time></dd></div>}
+          <div><dt>Reading</dt><dd>{readingTime(note.body)} min</dd></div>
+        </dl>
+        <p class="abstract"><strong>Abstract</strong><Math text={abstract} /></p>
+      </header>
+
+      <details class="toc-mobile">
+        <summary>Contents</summary>
+        <Toc headings={tocHeadings} headingText={headingText} />
+      </details>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      {references.length > 0 && (
+        <section class="references" aria-labelledby="references">
+          <h2 id="references">References</h2>
+          <ol>
+            {references.map((r) => (
+              <li id={`ref-${r.key.replace(/[^A-Za-z0-9_-]+/g, '-')}`}>
+                <span>
+                  {r.authors} ({r.year}).{' '}
+                  {r.url ? <a class="ref-title" href={r.url}>{r.title}</a> : <span class="ref-title">{r.title}</span>}.
+                  {r.venue && <em> {r.venue}.</em>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <nav class="note-nav" aria-label="More notes">
+        {older && <a class="prev" href={noteUrl(older)}><span>← Older</span><Math text={older.data.title} /></a>}
+        {newer && <a class="next" href={noteUrl(newer)}><span>Newer →</span><Math text={newer.data.title} /></a>}
+      </nav>
+    </div>
+  </article>
+</Base>

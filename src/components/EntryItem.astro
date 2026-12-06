@@ -1,0 +1,18 @@
+---
+import StatusTag from './StatusTag.astro';
+import TopicTags from './TopicTags.astro';
+import Math from './Math.astro';
+import { formatDate, isoDate, noteUrl, type Note } from '../lib';
+interface Props { note: Note }
+const { note } = Astro.props;
+const { title, date, status, topics, abstract } = note.data;
+---
+<li class="entry">
+  <div class="entry__meta meta">
+    <time datetime={isoDate(date)}>{formatDate(date)}</time>
+    <StatusTag status={status} />
+  </div>
+  <h3 class="entry__title"><a href={noteUrl(note)}><Math text={title} /></a></h3>
+  <p class="entry__abstract"><Math text={abstract} /></p>
+  <TopicTags topics={topics} />
+</li>

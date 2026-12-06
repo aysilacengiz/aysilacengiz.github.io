@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryItem from '../components/EntryItem.astro';
+import { getNotes } from '../lib';
+import { SITE } from '../site.config.mjs';
+
+const notes = await getNotes();
+const years = new Map<number, typeof notes>();
+for (const n of notes) {
+  const y = n.data.date.getUTCFullYear();
+  years.set(y, [...(years.get(y) ?? []), n]);
+}
+---
+<Base>
+  <div class="page">
+    <header class="page-intro">
+      <p class="eyebrow">{SITE.author} · Research journal</p>
+      <h1>{SITE.title}</h1>
+      <p class="lede">{SITE.focus}</p>
+    </header>
+
+    <section class="archive" aria-label="Archive">
+      {notes.length === 0 && <p class="empty">No notes yet.</p>}
+      {[...years].map(([year, items]) => (
+        <section class="year-group" aria-labelledby={`y-${year}`}>
+          <h2 class="year-heading" id={`y-${year}`}>{year}</h2>
+          <ul class="entry-list">
+            {items.map((note) => <EntryItem note={note} />)}
+          </ul>
+        </section>
+      ))}
+    </section>
+  </div>
+</Base>

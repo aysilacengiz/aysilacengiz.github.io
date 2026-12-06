@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import StatusTag from '../components/StatusTag.astro';
+import Math from '../components/Math.astro';
+import { getNotes, slugify, noteUrl, formatDate, isoDate } from '../lib';
+import { STATUSES } from '../site.config.mjs';
+
+const notes = await getNotes();
+const topicMap = new Map<string, typeof notes>();
+for (const n of notes) {
+  for (const t of n.data.topics.length ? n.data.topics : ['Uncategorised']) {
+    topicMap.set(t, [...(topicMap.get(t) ?? []), n]);
+  }
+}
+const topics = [...topicMap].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+const statusCount = (s: string) => notes.filter((n) => n.data.status === s).length;
+---
+<Base title="Topics" description="All research notes, indexed by topic and status.">
+  <div class="page">
+    <header class="page-intro">
+      <p class="eyebrow">Index</p>
+      <h1>Topics</h1>
+      <p>Every note, filed under each topic it touches. Filter by topic, by status, or both.</p>
+    </header>
+
+    <div class="filters" data-filters>
+      <div class="filter-row" role="group" aria-label="Filter by topic">
+        <span class="filter-row__label">Topic</span>
+        <button class="chip" type="button" data-filter="topic" data-value="" aria-pressed="true">All<span class="chip__count">{notes.length}</span></button>
+        {topics.map(([t, list]) => (
+          <button class="chip" type="button" data-filter="topic" data-value={slugify(t)} aria-pressed="false">
+            {t}<span class="chip__count">{list.length}</span>
+          </button>
+        ))}
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter by status">
+        <span class="filter-row__label">Status</span>
+        <button class="chip" type="button" data-filter="status" data-value="" aria-pressed="true">Any</button>
+        {STATUSES.map((s) => (
+          <button class="chip" type="button" data-filter="status" data-value={slugify(s)} aria-pressed="false" disabled={statusCount(s) === 0}>
+            {s}<span class="chip__count">{statusCount(s)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <p class="filter-summary" aria-live="polite" data-summary></p>
+
+    {topics.map(([t, list]) => (
+      <section class="topic-group" data-topic={slugify(t)} aria-labelledby={`t-${slugify(t)}`}>
+        <h2 id={`t-${slugify(t)}`}>{t} <small data-count>{list.length} {list.length === 1 ? 'note' : 'notes'}</small></h2>
+        {list.map((n) => (
+          <div class="index-row" data-status={slugify(n.data.status)}>
+            <time class="meta" datetime={isoDate(n.data.date)}>{formatDate(n.data.date, 'short')}</time>
+            <a href={noteUrl(n)}><Math text={n.data.title} /></a>
+            <StatusTag status={n.data.status} />
+          </div>
+        ))}
+      </section>
+    ))}
+    <p class="empty" data-empty hidden>No notes match these filters.</p>
+  </div>
+
+  <script>
+    const state = { topic: '', status: '' };
+    const params = new URLSearchParams(location.search);
+    state.topic = params.get('topic') ?? '';
+    state.status = params.get('status') ?? '';
+
+    const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const groups = document.querySelectorAll<HTMLElement>('.topic-group');
+    const summary = document.querySelector<HTMLElement>('[data-summary]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+
+    function apply() {
+      chips.forEach((c) => {
+        const key = c.dataset.filter as 'topic' | 'status';
+        c.setAttribute('aria-pressed', String(state[key] === c.dataset.value));
+      });
+      const seen = new Set<string>();
+      groups.forEach((g) => {
+        const topicOk = !state.topic || g.dataset.topic === state.topic;
+        let visible = 0;
+        g.querySelectorAll<HTMLElement>('.index-row').forEach((row) => {
+          const ok = topicOk && (!state.status || row.dataset.status === state.status);
+          row.hidden = !ok;
+          if (ok) {
+            visible++;
+            seen.add(row.querySelector('a')!.getAttribute('href')!);
+          }
+        });
+        g.hidden = visible === 0;
+        const count = g.querySelector('[data-count]');
+        if (count) count.textContent = `${visible} ${visible === 1 ? 'note' : 'notes'}`;
+      });
+      empty.hidden = seen.size > 0;
+      summary.textContent = state.topic || state.status
+        ? `Showing ${seen.size} ${seen.size === 1 ? 'note' : 'notes'}.`
+        : '';
+      const q = new URLSearchParams();
+      if (state.topic) q.set('topic', state.topic);
+      if (state.status) q.set('status', state.status);
+      history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+    }
+
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        const key = c.dataset.filter as 'topic' | 'status';
+        state[key] = state[key] === c.dataset.value ? '' : c.dataset.value!;
+        apply();
+      }),
+    );
+    apply();
+  </script>
+</Base>

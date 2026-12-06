@@ -1,0 +1,25 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Math from './Math.astro';
+interface Props { headings: MarkdownHeading[]; headingText?: Record<string, string> }
+const { headings, headingText = {} } = Astro.props;
+
+type Node = MarkdownHeading & { children: MarkdownHeading[] };
+const tree: Node[] = [];
+for (const h of headings.filter((h) => h.depth === 2 || h.depth === 3)) {
+  if (h.depth === 2 || tree.length === 0) tree.push({ ...h, children: [] });
+  else tree[tree.length - 1].children.push(h);
+}
+---
+<nav class="toc" aria-label="Table of contents">
+  <ol>
+    {tree.map((h) => (
+      <li>
+        <a href={`#${h.slug}`}><Math text={headingText[h.slug] ?? h.text} /></a>
+        {h.children.length > 0 && (
+          <ol>{h.children.map((c) => <li><a href={`#${c.slug}`}><Math text={headingText[c.slug] ?? c.text} /></a></li>)}</ol>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
