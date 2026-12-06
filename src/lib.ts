@@ -29,13 +29,15 @@ export const formatDate = (d: Date, style: 'long' | 'short' = 'long') =>
 
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
+// Minutes: words at 220 per minute, plus 4 for every :::definition box.
 export function readingTime(body = '') {
   const words = body
     .replace(/\$\$[\s\S]*?\$\$/g, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .split(/\s+/)
     .filter(Boolean).length;
-  return Math.max(1, Math.round(words / 220));
+  const definitions = (body.match(/^:::definition\b/gm) ?? []).length;
+  return Math.max(1, Math.round(words / 220)) + 4 * definitions;
 }
 
 /** Readable plain text for <title> and meta tags: strips TeX from "$...$". */

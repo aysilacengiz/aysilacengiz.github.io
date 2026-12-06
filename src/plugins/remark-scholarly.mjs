@@ -10,7 +10,8 @@
 //       :::
 //     Kinds: theorem, lemma, proposition, corollary, definition, conjecture,
 //     remark, example, proof. All but proof share one counter. `:ref[thm-name]`
-//     renders a link like "Theorem 2".
+//     renders a link showing the box's title, e.g. "Euler's criterion"
+//     (or "Theorem 2" when the box has no title).
 //
 //  3. Citations: `:cite[key]` (or `:cite[key1,key2]`) resolves against the
 //     `references` list in frontmatter and renders "[n]" links to the
@@ -112,7 +113,8 @@ export default function remarkScholarly() {
         const attrs = node.attributes || {};
         const id = attrs.id || (numbered ? `${kind}-${thmCounter}` : undefined);
         const name = numbered ? `${kindLabel} ${thmCounter}` : kindLabel;
-        if (id) theorems.set(id, name);
+        // Links to this box show its title; untitled boxes fall back to "Theorem 2".
+        if (id) theorems.set(id, title ? structuredClone(titleChildren) : [text(name)]);
 
         const heading = {
           type: 'theoremHead',
@@ -193,7 +195,7 @@ export default function remarkScholarly() {
           type: 'link',
           url: `#${id}`,
           data: { hProperties: { className: ['xref'] } },
-          children: [text(theorems.get(id) ?? `??${id}`)],
+          children: theorems.has(id) ? structuredClone(theorems.get(id)) : [text(`??${id}`)],
         };
         return SKIP;
       }
