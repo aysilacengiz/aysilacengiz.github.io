@@ -377,6 +377,20 @@ Such an $x$ is unique modulo $p - 1$, and it is called the **discrete logarithm*
 
 Since the security of both systems depends on how hard these problems are for the specific numbers used, the primes must be chosen carefully. A problem being hard in general does not make every instance of it hard: if $p - 1$ or $p + 1$ factors entirely into small primes, special-purpose algorithms such as Pollard's $p-1$ method and Williams' $p+1$ method can factor $n$ quickly, and the secret is revealed. We therefore need to build primes whose structure leaves no such shortcut. 
 This is the idea behind **strong primes**: primes $p$ for which $p - 1$ and $p + 1$ each have a large prime factor, so that the attacks that exploit smooth structure fail.
+## Gordon's Strong Prime Definiton
+:::definition[Strong prime]{#def-strong}
+A prime $p$ is *strong* if there are large primes $r$, $s$, $t$ such that
+
+$$
+r \mid p - 1, \qquad s \mid p + 1, \qquad t \mid r - 1.
+$$
+:::
+
+At first sight these extra conditions look expensive: we are not looking for any large prime anymore, but for one with three more large primes hidden in its structure. The main result of the paper, and the reason for its title, is that this worry is unfounded. Gordon shows that the problem of finding strong, random, large primes is only about $19\%$ harder than finding random, large primes :cite[gordon1984]. So the protection against the attacks of the previous section (:ref[def-pollard], :ref[def-williams], :ref[def-cycling]) comes almost for free, and there is little reason not to use strong primes.
+
+
+
+
 ## The Key Recovery Attacks + Cycling Attack 
 
 ### Pollard's p-1 Factorization Attack 
@@ -417,6 +431,8 @@ We compute $a^M$ mod $n$ because we do not know $p$, and since $p|n$ reducing mo
 Also $\gcd(a^M-1,n) = \gcd(a^M-1 \bmod n,\ n)$, so this is the same $g$ as in the definition.
 If $g<n$ we found a factor of $n$. If $g=n$, then $a^M \equiv 1 \pmod{q}$ for every prime $q|n$, that is why we change $a$ or decrease $B$.
 :::
+
+$p-1$ having a large prime factor $r$ protects ........
 
 ### William's p+1 Factorization Attack
 :::definition[Williams' $p+1$ method]{#def-williams}
@@ -503,9 +519,14 @@ The recurrence for $V_k$ only uses addition and multiplication, so we can reduce
 As for Pollard, if some other prime $q \mid n$ has $V_M \not\equiv 2 \pmod{q}$ then $g < n$ and we found a factor of $n$; otherwise $g = n$ and we change $A$ or $B$.
 :::
 
+$p+1$ having a large prime factor ........
+
 ### Cycling Attacks 
+This attack type does not directy go for the hard problems. It protects RSA encryption directly. 
+Assume you are Eve.If scheme's prime is not strong enough you can re-encrypt it until you get your ciphertext again. Since you can see the ciphertext from the start i.e. you only use the public information.
+
 :::definition[Cycling attack]{#def-cycling}
-Let $(n, e)$ be an RSA public key and $c = m^e \bmod n$ a ciphertext. The attacker computes the sequence
+Let $(n, e)$ be an RSA public key and $c = m^e \bmod n$ a ciphertext. The attacker computes the sequence.
 
 $$
 c,\quad c^{e} \bmod n,\quad c^{e^2} \bmod n,\quad c^{e^3} \bmod n,\ \dots
@@ -517,27 +538,34 @@ $$
 m = c^{e^{k-1}} \bmod n.
 \label{eq:cycling}
 $$
+:::
+Before showing how it works we need toshow if the cycle really closes. Because we claim it closes so we can actually reach the plaintext.
 
-The attack uses only public information.
+:::claim[]
+- Let $d = ord_n(c)$
+If $e^k \equiv 1 \pmod{d}$ then $c^{e^k} \equiv 1 \pmod{n}$
+rewriting $e^k = 1 +jd$ gives us $c^{e^k} \equiv c \cdot (c^d)^j \equiv c \cdot 1^j \equiv c \pmod{n} $
+
+Another claim is the plaintext is the step before. if $c^{e^k} \equiv c$, then $m = c^{e^{k-1}}$
+
+  Since $gcd(e,\lambda(n)) = 1$. The map $x \mapsto x^e$ is a bijection of ${\mathbb{Z}/n\mathbb{Z}}^{\times}$, both $m$ and $c^{e^{k-1}}$ map to $c$.
+
+
 :::
 
+$r-1$ having a large prime factor .......
 
-## Gordon's Strong Prime Definition and Construction:
-:::definition[Strong prime]{#def-strong}
-A prime $p$ is *strong* if there are large primes $r$, $s$, $t$ such that
 
-$$
-r \mid p - 1, \qquad s \mid p + 1, \qquad t \mid r - 1.
-$$
-:::
+## Gordon's Strong Prime  Construction:
 
-At first sight these extra conditions look expensive: we are not looking for any large prime anymore, but for one with three more large primes hidden in its structure. The main result of the paper, and the reason for its title, is that this worry is unfounded. Gordon shows that the problem of finding strong, random, large primes is only about $19\%$ harder than finding random, large primes :cite[gordon1984]. So the protection against the attacks of the previous section (:ref[def-pollard], :ref[def-williams], :ref[def-cycling]) comes almost for free, and there is little reason not to use strong primes.
 
 
 ## How often do we have them?
 
 
-## Elliptic Curves and Hasse' Theorem 
+## Elliptic Curves and Hasse's Theorem 
+An elliptic curve is a smooth cubic curve whose points we can "add" together. That turns a simple shape into a playground with its own arithmetic.
+
 
 
 
