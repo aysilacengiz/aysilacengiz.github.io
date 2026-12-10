@@ -1,7 +1,7 @@
 // Edit this file to personalise the journal. Everything else reads from here.
 export const SITE = {
   title: 'Research Notes',
-  author: 'Your Name',
+  author: 'Aysila Cengiz',
   // The address of the published site.
   url: 'https://aysilacengiz.github.io',
   description:

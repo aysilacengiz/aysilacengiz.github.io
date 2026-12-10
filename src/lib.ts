@@ -2,8 +2,10 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Note = CollectionEntry<'notes'>;
 
+// Hidden posts are left out of the live site, but shown while you run
+// `npm run dev`, so you can preview a draft before publishing it.
 export async function getNotes(): Promise<Note[]> {
-  const notes = await getCollection('notes', ({ data }) => !data.hidden);
+  const notes = await getCollection('notes', ({ data }) => import.meta.env.DEV || !data.hidden);
   return notes.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 

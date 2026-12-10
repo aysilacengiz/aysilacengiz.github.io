@@ -2,8 +2,8 @@
 title: Strong Primes are there to find
 date: 2026-12-05
 status: Draft
-topics: [Cryptography]
-abstract: A survey about the paper "Strong Primes are Easy to Find" by John Gordon and what we have studied through spring-semester project.
+topics: [Cryptography,Number Theory]
+abstract: We will be talking about the mathematics of the John Gordon's 1983 "Strong Primes are Easy to find" paper. This is the Part 1 of the Fall 2026-2027 course's raport. 
 references:
   - key: pollard1974
     authors: J. M. Pollard
@@ -54,6 +54,11 @@ While studying this object, I think it is natural to ask what is the object we n
 
 ## The bricks: 
 
+In this section we will talk about the building blocks of the strength we will be defining. Starting with two of the most useful functions. *Euler's toitent* and *Carmichael* functions.
+Euler toitent gives us the number of integers,up to n, that are relatifely prime to n, in the finita group modulo n.
+
+Here it is used to see what we have to define the options we have along the encryption and decryption way. 
+
 :::definition[Euler's totient function]{#def-euler}
 For a positive integer $n$, Euler's totient function counts the integers up to $n$ that are coprime to $n$:
 
@@ -63,6 +68,10 @@ $$
 
 Also for distinct primes $p, q$ we have $\varphi(pq) = (p-1)(q-1)$.
 :::
+
+Carmichael function is also called a reduced toitent function or least universal exponent.This means if $x \in \mathbb{Z}_n$ and $k = \lambda(n)$.Then $x^p \equiv 1$ for all $x$. 
+
+
 
 :::definition[Carmichael's function]{#def-carmichael}
 For a positive integer $n$, Carmichael's function $\lambda(n)$ is the smallest positive integer $m$ such that
@@ -124,15 +133,31 @@ D^{\frac{p-1}{2}} \equiv \left(\frac{D}{p}\right) \pmod{p}.
 $$
 :::
 
+Before the definition, the idea. When $\left(\frac{D}{p}\right) = -1$, there is no $x \in \mathbb{F}_p$ with $x^2 = D$, so the polynomial $x^2 - D$ has **no roots** in $\mathbb{F}_p$. For a polynomial of degree $2$ this is the same as being **irreducible**: if it could be factored over $\mathbb{F}_p$, the factors would have degree $1$, say $x^2 - D = (x - a)(x - b)$ with $a, b \in \mathbb{F}_p$, and then $a$ would be a root. So we can not solve $x^2 = D$ inside $\mathbb{F}_p$, just like we can not solve $x^2 = -1$ inside $\mathbb{R}$. And we fix it the same way: we build a bigger field in which the polynomial has a root, as $\mathbb{C} = \mathbb{R}[x]/(x^2 + 1)$ is built from $\mathbb{R}$ by adding $i$.
+
 :::definition[The field $\mathbb{F}_{p^2}$ and conjugation]{#def-fp2}
-Let $p$ be an odd prime and $D$ an integer with $\left(\frac{D}{p}\right) = -1$. Then $\sqrt{D}$ does not exist in $\mathbb{F}_p$, so $x^2 - D$ has no roots in $\mathbb{F}_p$ and is irreducible over $\mathbb{F}_p$. We add a root ourselves, the same way we get $\mathbb{C}$ from $\mathbb{R}$ by adding $i = \sqrt{-1}$: take a new symbol $\sqrt{D}$ with $\left(\sqrt{D}\right)^2 = D$ and let
+Let $p$ be an odd prime and $D \in \mathbb{Z}$ with $\left(\frac{D}{p}\right) = -1$, so that $f(x) = x^2 - D$ is irreducible in $\mathbb{F}_p[x]$. Define
 
 $$
-\mathbb{F}_{p^2} = \mathbb{F}_p(\sqrt{D}) = \{\, u + v\sqrt{D} : u, v \in \mathbb{F}_p \,\} \;\cong\; \mathbb{F}_p[x]/(x^2 - D).
+\mathbb{F}_{p^2} := \mathbb{F}_p[x] \,/\, (x^2 - D),
 $$
 
-It has basis $\{1, \sqrt{D}\}$ over $\mathbb{F}_p$, so it has degree $[\mathbb{F}_{p^2} : \mathbb{F}_p] = 2$ and $p^2$ elements. The **conjugate** of $z = u + v\sqrt{D}$ is $\bar{z} = u - v\sqrt{D}$.
+and write $\sqrt{D}$ for the class of $x$, so that $\left(\sqrt{D}\right)^2 = D$. Every element of $\mathbb{F}_{p^2}$ can be written uniquely as
+
+$$
+z = u + v\sqrt{D}, \qquad u, v \in \mathbb{F}_p,
+$$
+
+so $\{1, \sqrt{D}\}$ is a basis of $\mathbb{F}_{p^2}$ over $\mathbb{F}_p$, $[\mathbb{F}_{p^2} : \mathbb{F}_p] = 2$ and $|\mathbb{F}_{p^2}| = p^2$.
+
+The **conjugation** is the map
+
+$$
+\mathbb{F}_{p^2} \to \mathbb{F}_{p^2}, \qquad z = u + v\sqrt{D} \;\longmapsto\; \bar{z} = u - v\sqrt{D}.
+$$
 :::
+
+The elements of $\mathbb{F}_{p^2}$ are polynomials in $x$ with coefficients in $\mathbb{F}_p$, where we compute modulo $x^2 - D$. Every time an $x^2$ appears we replace it by $D$, so only $u + vx$ is left, and we rename $x$ as $\sqrt{D}$. Since $u$ and $v$ each have $p$ choices, there are $p^2$ elements. That this is really a *field*, that is every nonzero element has an inverse, uses the irreducibility of $x^2 - D$; the lemma below shows it by hand.
 
 :::lemma[$\mathbb{F}_{p^2}$ is a field]{#lem-fp2-field}
 Every nonzero $z = u + v\sqrt{D} \in \mathbb{F}_{p^2}$ has an inverse,
@@ -553,21 +578,117 @@ Another claim is the plaintext is the step before. if $c^{e^k} \equiv c$, then $
 
 :::
 
-$r-1$ having a large prime factor .......
-
+$r-1$ having a large prime factor .......ü
 
 ## Gordon's Strong Prime  Construction:
 
+How do we find such a prime? The naive way is to pick random primes $p$ and check the conditions. But to check them we would have to factor $p - 1$ and $p + 1$, which is exactly the kind of problem we want to be hard. Gordon's idea is to go the other way: first choose $s$ and $t$, and then build $r$ and $p$ around them.
+
+:::definition[Gordon's algorithm]{#def-gordon}
+To find a strong prime $p$:
+
+1. Generate two large random primes $s$ and $t$ of about the same bit length.
+2. Choose an integer $i_0$. Find the first prime in the sequence $2it + 1$ for $i = i_0, i_0 + 1, i_0 + 2, \dots$ and call it $r = 2it + 1$.
+3. Compute $p_0 = 2\left(s^{r-2} \bmod r\right)s - 1$.
+4. Choose an integer $j_0$. Find the first prime in the sequence $p_0 + 2jrs$ for $j = j_0, j_0 + 1, j_0 + 2, \dots$ and call it $p = p_0 + 2jrs$.
+5. Output $p$ :cite[gordon1984].
+:::
+
+:::proposition[Gordon's primes are strong]{#prop-gordon}
+The output $p$ of Gordon's algorithm is a prime with
+
+$$
+r \mid p - 1, \qquad s \mid p + 1, \qquad t \mid r - 1,
+$$
+
+so it is a strong prime (see :ref[def-strong]).
+:::
+
+:::proof[]
+There are things we need to notice before starting. The number $s^{r-2} \bmod r$ is the inverse of $s$ modulo $r$: since $r$ and $s$ are different primes, $r \nmid s$ and by Fermat's Little Theorem $s^{r-1} \equiv 1 \pmod{r}$, so $s \cdot s^{r-2} \equiv 1 \pmod{r}$.
+
+$t \mid r - 1$: this is clear since $r - 1 = 2it$.
+
+$r \mid p - 1$: modulo $r$ we have
+
+$$
+p_0 = 2\left(s^{r-2} \bmod r\right)s - 1 \equiv 2 \cdot s^{r-1} - 1 \equiv 2 - 1 = 1 \pmod{r},
+$$
+
+and $p = p_0 + 2jrs \equiv p_0 \equiv 1 \pmod{r}$. So $r \mid p - 1$.
+
+$s \mid p + 1$: $p_0 + 1 = 2\left(s^{r-2} \bmod r\right)s$ is a multiple of $s$, so $p + 1 = (p_0 + 1) + 2jrs \equiv 0 \pmod{s}$.
+
+Finally $p$ is prime because step 4 only stops at a prime.
+:::
+
+So $p_0$ is the number with $p_0 \equiv 1 \pmod{r}$ and $p_0 \equiv -1 \pmod{s}$, and it is odd; by the Chinese Remainder Theorem (see :ref[thm-crt]) these conditions only fix $p_0$ modulo $2rs$. That is why step 4 adds multiples of $2rs$: every number $p_0 + 2jrs$ already satisfies all the conditions, and we only wait for one of them to be prime.
+
+**A small example.** Take $s = 7$ and $t = 11$. With $i = 1$ we get $r = 2 \cdot 11 + 1 = 23$, which is prime. Then $s^{r-2} \bmod r = 7^{21} \bmod 23 = 10$ (indeed $7 \cdot 10 = 70 \equiv 1 \pmod{23}$), so
+
+$$
+p_0 = 2 \cdot 10 \cdot 7 - 1 = 139,
+$$
+
+which is already prime. And we can check:
+
+$$
+p - 1 = 138 = 2 \cdot 3 \cdot 23, \qquad p + 1 = 140 = 2^2 \cdot 5 \cdot 7, \qquad r - 1 = 22 = 2 \cdot 11.
+$$
+
+The next one, $139 + 2 \cdot 23 \cdot 7 = 461$, is also prime and works too.
+
+**Why it is cheap.** Steps 1 and 2 look for primes with about half the bits of $p$, which is much cheaper than looking for $p$ itself. Step 4 searches the sequence $p_0 + 2jrs$, and since $\gcd(p_0, 2rs) = 1$, primes appear in it about as often as among random odd numbers of the same size, roughly once every $\frac{\ln p}{2}$ tries. So the total work is only a little more than finding one ordinary large prime, which matches Gordon's estimate of about $19\%$ :cite[gordon1984].
 
 
-## How often do we have them?
+## How often these attacks might succeed: 
+
+All three attacks only work for special primes: Pollard needs $p-1$ to be smooth, Williams needs $p+1$ to be smooth, and the cycling attack needs short cycles. So the natural question is: if we pick a large prime at random, how often is it one of these weak ones?
+
+To answer this we need to count smooth numbers. Let $\Psi(x, y)$ be the number of $y$-smooth integers $m \le x$ (see :ref[def-smooth]).
+
+:::theorem[Dickman's function]{#thm-dickman}
+Define $\rho(u) = 1$ for $0 \le u \le 1$ and, for $u > 1$, by
+
+$$
+u\,\rho'(u) = -\rho(u - 1).
+$$
+
+Then for every fixed $u \ge 1$,
+
+$$
+\Psi\!\left(x,\ x^{1/u}\right) \sim \rho(u)\, x \qquad (x \to \infty).
+$$
+
+So $\rho(u)$ is the probability that a random integer up to $x$ is $x^{1/u}$-smooth. Roughly, $\rho(u) \approx u^{-u}$.
+:::
+
+The first values already show how fast it falls: $\rho(2) = 1 - \ln 2 \approx 0.31$, $\rho(3) \approx 0.049$, $\rho(4) \approx 0.0049$, $\rho(6) \approx 2 \cdot 10^{-5}$ and $\rho(10) \approx 2.8 \cdot 10^{-11}$. Every time $u$ goes up by one, the probability drops by more than a factor of $u$.
+
+**From integers to primes.** We cannot prove it, but it is the standard heuristic that $p - 1$ for a random prime $p$ behaves like a random integer of the same size (it is always even, which helps it a tiny bit). So if $p$ has $b$ bits and the attacker uses the bound $B = 2^{\beta}$,
+
+$$
+\Pr\left[\,p - 1 \text{ is } B\text{-smooth}\,\right] \approx \rho(u), \qquad u = \frac{\log p}{\log B} = \frac{b}{\beta}.
+$$
+
+Powersmooth instead of smooth changes almost nothing here: the only difference is when a small prime $q \le B$ appears in $p - 1$ to a power $q^e > B$, and that is rare.
+
+**What does large mean for a computer?** The attacker can not take $B$ as big as they like, since computing $a^{B!} \bmod n$ with square-and-multiply costs about $\log_2(B!) \approx B \log_2 B$ multiplications modulo $n$. $B = 2^{40} \approx 10^{12}$ is already a lot of work, and $2^{50}$ is a very large computation. For RSA the primes have $512$ bits (for a $1024$-bit $n$) or $1024$ bits (for a $2048$-bit $n$). Then we get;
+
+| Bits of $p$ | $B = 2^{30}$ | $B = 2^{40}$ | $B = 2^{50}$ |
+|---|---|---|---|
+| $512$ | $\approx 10^{-23}$ | $\approx 6 \cdot 10^{-16}$ | $\approx 10^{-11}$ |
+| $1024$ | $\approx 2 \cdot 10^{-59}$ | $\approx 10^{-40}$ | $\approx 3 \cdot 10^{-30}$ |
+
+**For the attacks.**
+
+- *Pollard's $p-1$* works if $p - 1$ **or** $q - 1$ is smooth, so the chance is about $2\rho(u)$.
+- *Williams' $p+1$* works if $p + 1$ or $q + 1$ is smooth, and a random $A$ gives $\left(\frac{A^2-4}{p}\right) = -1$ half of the time, so trying a few values of $A$ is enough. The chance is again about $2\rho(u)$.
+- *The cycling attack* needs a short cycle, and this happens when the orders involved are made of small primes. This is the same smoothness question one level deeper: not only $p - 1$, but also the large factor $r$ of $p-1$ must have $r - 1$ smooth. That is why Gordon asks for $t \mid r - 1$. For random large primes this is even less likely than the two cases above.
+
+So even with a huge bound $B = 2^{50}$, a random $512$-bit prime is weak against Pollard or Williams with probability around $10^{-11}$, and a random $1024$-bit prime with probability around $10^{-30}$. In other words, for primes of the size we use today, a large enough random prime is already strong with overwhelming probability, and the extra conditions of Gordon protect against an event that almost never happens.
 
 
-## Elliptic Curves and Hasse's Theorem 
-An elliptic curve is a smooth cubic curve whose points we can "add" together. That turns a simple shape into a playground with its own arithmetic.
 
 
 
-
-
-[^1]: Lorem ipsum dolor sit amet, consectetur adipiscing elit.

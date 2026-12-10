@@ -1,7 +1,8 @@
 /* ==========================================================================
    Research Notes — global styles
    Serif prose (Newsreader), sans headings/metadata (Inter), mono code
-   (JetBrains Mono). Light = warm paper, dark = warm ink.
+   (JetBrains Mono). Palette: deep blue #40679C, mid blue #74A1BC,
+   pale aqua #CCDEDB, cream #F1EFE8. Light = cream page, dark = deep navy.
    ========================================================================== */
 
 :root {
@@ -9,25 +10,26 @@
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --bg: #faf9f6;
-  --bg-raised: #f3f1ec;
-  --bg-code: #f1eee8;
-  --ink: #1b1a17;
-  --ink-2: #4a4740;
-  --ink-3: #77736a;
-  --rule: #e2ddd3;
-  --rule-strong: #cfc8bb;
-  --accent: #9b3a1f;
-  --accent-soft: #f4e4dc;
-  --link: #1f4b7a;
-  --highlight: #fbefc4;
+  --bg: #f1efe8;          /* cream */
+  --bg-raised: #e8e5dc;
+  --bg-code: #eae7df;
+  --ink: #1e2a36;
+  --ink-2: #45525f;
+  --ink-3: #5e6973;
+  --rule: #d9ddd8;
+  --rule-strong: #b7c7c6;
+  --accent: #40679c;      /* deep blue */
+  --accent-2: #74a1bc;    /* mid blue */
+  --accent-soft: #dce6ee;
+  --link: #375d90;
+  --highlight: #ccdedb;   /* pale aqua */
 
   --status-draft: #6b6760;
   --status-draft-bg: #ecebe7;
   --status-working: #8a5a00;
   --status-working-bg: #f7ecd2;
-  --status-review: #1f4b7a;
-  --status-review-bg: #e2ebf4;
+  --status-review: #40679c;
+  --status-review-bg: #ccdedb;
   --status-published: #2f6b3a;
   --status-published-bg: #e1efe1;
 
@@ -40,25 +42,26 @@
 }
 
 [data-theme='dark'] {
-  --bg: #171614;
-  --bg-raised: #1f1e1b;
-  --bg-code: #211f1c;
-  --ink: #ebe6dc;
-  --ink-2: #bdb6a8;
-  --ink-3: #8c8579;
-  --rule: #2f2d29;
-  --rule-strong: #45423c;
-  --accent: #e08a68;
-  --accent-soft: #34221b;
-  --link: #8db4e2;
-  --highlight: #4a3f1c;
+  --bg: #111a24;          /* deep navy */
+  --bg-raised: #16212c;
+  --bg-code: #17222d;
+  --ink: #f1efe8;
+  --ink-2: #c9cfd2;
+  --ink-3: #8e99a3;
+  --rule: #26323e;
+  --rule-strong: #364554;
+  --accent: #86b1c8;
+  --accent-2: #74a1bc;
+  --accent-soft: #1a2836;
+  --link: #a9c8da;
+  --highlight: #2a3f45;
 
   --status-draft: #b5afa4;
   --status-draft-bg: #2a2925;
   --status-working: #e6b75c;
   --status-working-bg: #352b16;
-  --status-review: #8db4e2;
-  --status-review-bg: #1b2735;
+  --status-review: #a9c8da;
+  --status-review-bg: #1b2a33;
   --status-published: #8ccf98;
   --status-published-bg: #1c2c1f;
 
@@ -222,11 +225,10 @@ h4 {
 }
 
 .site-title__mark {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
+  width: 1.15em;
+  height: 1.15em;
   color: var(--accent);
-  font-size: 1.15rem;
+  flex: none;
 }
 
 .site-nav {
@@ -1013,7 +1015,7 @@ a.topic-tag:hover {
 }
 
 .theorem--definition {
-  border-left-color: var(--link);
+  border-left-color: var(--accent-2);
   background: color-mix(in srgb, var(--status-review-bg) 70%, var(--bg));
 }
 
